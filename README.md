@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# House Affair: houseaffair.in
 
-## Getting Started
+Next.js 16 rebuild of houseaffair.in (previously Django). Fully static, deploys to Vercel, no backend.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build (235 prerendered routes)
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push this folder to a GitHub repo and import it in Vercel (framework: Next.js, no settings to change).
+2. Add environment variables from `.env.example` (at minimum `NEXT_PUBLIC_WEB3FORMS_KEY`).
+3. Attach `houseaffair.in` (and `www`, redirected to the apex) under Project → Domains, then redeploy.
+4. Submit `https://houseaffair.in/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Contact form → email
+
+`src/components/ContactForm.tsx` posts straight from the browser:
+- **Web3Forms** when `NEXT_PUBLIC_WEB3FORMS_KEY` is set (create the key at web3forms.com with the inbox that should receive leads).
+- **FormSubmit** otherwise, to `houseaffairinfo@gmail.com`. The first submission sends an activation email; click it once.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Business details, areas, services, testimonials, gallery | `src/lib/site.ts` |
+| 100 Insights articles (Markdown + frontmatter) | `content/insights/*.md` |
+| Article writing brief and verified facts | `content/BRIEF.md` |
+| Article checker | `node content/validate.mjs [slug…]` |
+| JSON-LD schema builders | `src/lib/schema.ts` |
+| Glossary terms, infrastructure timeline, area comparison, footer guides | `src/lib/site.ts` (`GLOSSARY`, `TIMELINE`, `AREA_COMPARE`, `POPULAR_GUIDES`) |
+| Calculators | `src/components/tools/` (rates at the top of each file) |
+| Motion | `src/components/Reveal.tsx`, `CountUp.tsx`, motion section at the end of `src/app/globals.css` |
+| Area map graphic | `src/components/AreaMap.tsx` |
+| Images | `public/images/v2/` (AI-generated, representative; swap for real project photos when available) |
+| Sitemap, robots, llms.txt, OG images | `src/app/sitemap.ts`, `robots.ts`, `llms.txt/`, `llms-full.txt/`, `**/opengraph-image.tsx` |
+
+### Adding an article
+Create `content/insights/<slug>.md` with the same frontmatter as the others (see `content/BRIEF.md`), run `node content/validate.mjs <slug>`, commit. It appears on `/insights/`, its area page, the sitemap and llms.txt automatically. (Add the slug to `content/plan.json` first so the validator accepts it.)
+
+## Motion and accessibility
+Scroll-reveal, counters, Ken Burns heroes, a self-drawing roofline and map, a marching metro line, and page-to-page view transitions. All content stays in the HTML (motion only hides it after JS loads), and everything is switched off for visitors who set "reduce motion".
+
+## SEO / AEO / GEO built in
+- Unique title, description and canonical on every page; trailing-slash URLs kept from the old site, with 308 redirects for legacy paths.
+- JSON-LD: RealEstateAgent (LocalBusiness) with address, hours, area served and socials; WebSite; BreadcrumbList; BlogPosting; FAQPage; Service; Place; ItemList; ImageGallery.
+- Each article opens with a 40–60 word "Quick answer" and key takeaways (speakable markup) and closes with FAQs: the formats answer engines quote.
+- Five area hub pages and four service pages, densely interlinked with the 100 articles.
+- `robots.txt` explicitly allows AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…); `/llms.txt` and `/llms-full.txt` give AI assistants a clean map and summary of the site.
+- Generated Open Graph images for the site, every area and every article.
